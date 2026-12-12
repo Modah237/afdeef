@@ -1502,13 +1502,18 @@ export default function HomePage() {
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  alert("Votre demande institutionnelle a été transmise à la présidence de l'AFDEEF.");
+                  const data = new FormData(e.currentTarget);
+                  const message = [
+                    "Bonjour AFDEEF, je souhaite contacter la direction.",
+                    ...Array.from(data.entries(), ([key, value]) => value ? key + " : " + value : ""),
+                  ].filter(Boolean).join("\n");
+                  window.location.assign("https://wa.me/237678046426?text=" + encodeURIComponent(message));
                 }}
                 className="space-y-4 text-xs font-bold"
               >
                 <div>
                   <label className="block text-slate-700 mb-1">Votre Organisation / Entreprise :</label>
-                  <input
+                  <input name="Organisation"
                     type="text"
                     required
                     placeholder="Ex: Fondation d'entreprise, Ambassade, ONG..."
@@ -1518,7 +1523,7 @@ export default function HomePage() {
 
                 <div>
                   <label className="block text-slate-700 mb-1">Nom & Titre du Responsable :</label>
-                  <input
+                  <input name="Responsable"
                     type="text"
                     required
                     placeholder="Ex: Responsable RSE / Chargé(e) de Programmes"
@@ -1528,7 +1533,7 @@ export default function HomePage() {
 
                 <div>
                   <label className="block text-slate-700 mb-1">Email Professionnel :</label>
-                  <input
+                  <input name="E-mail"
                     type="email"
                     required
                     placeholder="direction@institution.org"
@@ -1538,7 +1543,7 @@ export default function HomePage() {
 
                 <div>
                   <label className="block text-slate-700 mb-1">Téléphone / WhatsApp :</label>
-                  <input
+                  <input name="Téléphone"
                     type="tel"
                     placeholder="+237 6... / Format International"
                     className="w-full p-3.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#BE185D]"
@@ -1547,7 +1552,7 @@ export default function HomePage() {
 
                 <div>
                   <label className="block text-slate-700 mb-1">Niveau d'engagement souhaité :</label>
-                  <select className="w-full p-3.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#BE185D]">
+                  <select name="Objet" className="w-full p-3.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#BE185D]">
                     <option>Subvention de projet ciblé</option>
                     <option>Pack Mécène Or (5M+ FCFA)</option>
                     <option>Pack Mécène Argent (2M FCFA)</option>
@@ -1556,11 +1561,12 @@ export default function HomePage() {
                   </select>
                 </div>
 
+                <p>Ces informations seront partagées avec WhatsApp pour préparer le message. Confirmez ensuite son envoi dans WhatsApp.</p>
                 <button
                   type="submit"
                   className="w-full py-4 px-4 rounded-xl font-black text-white bg-[#BE185D] hover:bg-[#9D174D] transition-all shadow-md cursor-pointer text-sm mt-2"
                 >
-                  Transmettre la Demande Institutionnelle
+                  Préparer ma demande sur WhatsApp
                 </button>
               </form>
             </div>
@@ -1662,7 +1668,7 @@ export default function HomePage() {
                 <Phone className="w-4 h-4 text-emerald-400" /> +237 678 04 64 26
               </p>
               <p className="text-slate-400 flex items-center gap-2">
-                <Mail className="w-4 h-4 text-pink-400" /> contact@afdeef.org
+                <Mail className="w-4 h-4 text-pink-400" /> <a href="https://wa.me/237678046426">WhatsApp AFDEEF</a>
               </p>
               <p className="text-slate-400 flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-amber-400" /> Yaoundé, Centre, Cameroun
