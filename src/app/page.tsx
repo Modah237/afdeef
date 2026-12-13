@@ -4,15 +4,12 @@ import React, { useState } from "react";
 import Image from "next/image";
 import {
   Heart,
-  Shield,
   Phone,
   Mail,
   MapPin,
   Download,
   Users,
-  CheckCircle2,
   TrendingUp,
-  Award,
   ArrowRight,
   ChevronRight,
   Play,
@@ -20,13 +17,36 @@ import {
   Smartphone,
   CreditCard,
   Building2,
-  Globe,
   Check,
   ChevronDown,
-  Crown,
+  BookOpen,
+  Menu,
+  X,
+  ArrowLeft,
+  ArrowUpRight,
+  MessageCircle,
 } from "lucide-react";
 
+const navigation = [
+  ["mission", "L’association"], ["projets", "Nos projets"], ["barometre", "Baromètre"],
+  ["galerie", "En images"], ["partenaires", "Partenariats"], ["documentaire", "Le film"],
+  ["transparence", "Documents"], ["don", "Faire un don"], ["faq", "Questions fréquentes"],
+];
+const portraits = [
+  { image: "/images/table_ronde_stage.jpg", title: "Table ronde sur le burn-out familial", focus: "52% 55%" },
+  { image: "/images/presidente_discours.jpg", title: "La présidente prend la parole", focus: "50% 56%" },
+  { image: "/images/communaute_gala.jpg", title: "Les femmes de l’AFDEEF réunies", focus: "50% 45%" },
+];
+const pillars = [
+  { title:"Santé des mères", body:"Parler de la charge mentale et repérer les moments où l’on a besoin de souffler.", icon:Heart, link:"#barometre", action:"Faire le point en quatre questions" },
+  { title:"Autonomie économique", body:"Accompagner les femmes qui lancent une activité, de la gestion du budget au premier équipement.", icon:TrendingUp, link:"#projets", action:"Explorer les projets" },
+  { title:"Scolarité des enfants", body:"Aider les familles à réunir les fournitures et à préparer la rentrée scolaire.", icon:BookOpen, link:"#don", action:"Proposer un soutien" },
+];
+
 export default function HomePage() {
+  const [photo, setPhoto] = useState(0);
+  const slide = portraits[photo];
+  const movePhoto = (step: number) => setPhoto(index => (index + step + portraits.length) % portraits.length);
   // Currency: XAF, EUR, USD
   const [currency, setCurrency] = useState<"XAF" | "EUR" | "USD">("XAF");
   const currencyRates = { XAF: 1, EUR: 0.0015, USD: 0.0016 };
@@ -276,431 +296,77 @@ export default function HomePage() {
   return (
     <div id="accueil" className="flex flex-col min-h-screen bg-[#FCFCFD] text-slate-800 antialiased selection:bg-pink-100 selection:text-pink-900">
 
-      {/* 1. TOP BAR LUMINEUSE & DEVISE OFFICIELLE */}
-      <div className="bg-gradient-to-r from-pink-50 via-amber-50/60 to-blue-50 text-slate-700 text-xs py-2.5 px-4 border-b border-pink-100">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-
-          <div className="hidden md:flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1 font-black text-[#BE185D] bg-white px-3 py-0.5 rounded-full border border-pink-200 shadow-2xs">
-              <Sparkles className="w-3.5 h-3.5 text-[#BE185D]" /> Association AFDEEF
-            </span>
-            <span className="hidden sm:inline font-mono text-slate-800 font-bold">
-              Récépissé N° 00000852/RDA/JO6/A2/SAAJP/BAPP
-            </span>
-            <span className="hidden md:inline text-slate-400">•</span>
-            <span className="hidden md:inline text-slate-600 font-medium">Préfecture du Mfoundi • Yaoundé</span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            {/* Currency selector for Diaspora */}
-            <div className="flex items-center gap-1 bg-white px-2.5 py-1 rounded-xl border border-pink-200 text-[11px] font-black text-slate-700 shadow-2xs">
-              <Globe className="w-3.5 h-3.5 text-pink-500" />
-              <span>Devise :</span>
-              <button
-                onClick={() => setCurrency("XAF")}
-                className={`px-1.5 py-0.5 rounded-md transition-all cursor-pointer ${currency === "XAF" ? "bg-[#BE185D] text-white shadow-2xs" : "hover:text-[#BE185D]"}`}
-              >
-                FCFA
-              </button>
-              <button
-                onClick={() => setCurrency("EUR")}
-                className={`px-1.5 py-0.5 rounded-md transition-all cursor-pointer ${currency === "EUR" ? "bg-[#BE185D] text-white shadow-2xs" : "hover:text-[#BE185D]"}`}
-              >
-                EUR
-              </button>
-              <button
-                onClick={() => setCurrency("USD")}
-                className={`px-1.5 py-0.5 rounded-md transition-all cursor-pointer ${currency === "USD" ? "bg-[#BE185D] text-white shadow-2xs" : "hover:text-[#BE185D]"}`}
-              >
-                USD
-              </button>
-            </div>
-
-            <span className="text-pink-300">|</span>
-
-            <a
-              href="https://wa.me/237678046426?text=Bonjour%20AFDEEF,%20je%20souhaite%20des%20informations%20sur%20vos%20programmes"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-[#BE185D] hover:text-pink-800 font-black transition-colors"
-            >
-              <Phone className="w-3.5 h-3.5 text-emerald-600" /> +237 678 04 64 26
-            </a>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. HEADER PRINCIPAL AVEC LOGO VECTORIEL VECTOR-CRISP SUBLIME */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-pink-100/70 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-24 flex items-center justify-between">
-
-          {/* Logo Authentique Officiel AFDEEF */}
-          <a href="#accueil" aria-label="AFDEEF — Accueil" className="min-w-0 flex items-center gap-3 group">
-            <div className="relative h-16 sm:h-20 w-auto transition-transform group-hover:scale-102 flex items-center">
-              <Image unoptimized width={600} height={240} src="/images/logo_afdeef_complet.png"
-                alt="Logo Officiel AFDEEF — Association des Femmes Dynamiques Engagées pour l'Épanouissement de la Famille"
-                className="h-full w-auto object-contain"
-              />
-            </div>
+      <a href="#contenu" className="af-skip">Aller au contenu</a>
+      <header className="af-head">
+        <div className="af-wrap af-row">
+          <a href="#accueil" aria-label="AFDEEF — Accueil" className="af-brand" onClick={() => setMenuOpen(false)}>
+            <Image unoptimized src="/images/logo_afdeef_complet.png" alt="AFDEEF" width={220} height={88}/>
           </a>
-
-          {/* Navigation standard raffinée */}
-          <nav className="hidden xl:flex items-center gap-3 text-xs font-bold text-slate-700">
-            <a href="#mission" className="hover:text-[#BE185D] transition-colors">
-              Nos Piliers
-            </a>
-            <a
-              href="#barometre"
-              className="text-[#BE185D] hover:text-[#9D174D] font-black transition-colors flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-pink-50 border border-pink-200 shadow-2xs"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-              Baromètre Mères
-            </a>
-            <a href="#projets" className="hover:text-[#BE185D] transition-colors">
-              Projets Bailleurs
-            </a>
-            <a
-              href="#transparence"
-              className="text-[#1D4ED8] hover:text-[#1E40AF] font-black transition-colors flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 shadow-2xs"
-            >
-              <Shield className="w-3.5 h-3.5 text-[#1D4ED8]" />
-              Documents
-            </a>
-            <a href="#documentaire" className="hover:text-[#BE185D] transition-colors">
-              Documentaire
-            </a>
-            <a href="#galerie" className="hover:text-[#BE185D] transition-colors">
-              Galerie
-            </a>
-            <a href="#faq" className="hover:text-[#BE185D] transition-colors">
-              FAQ
-            </a>
+          <nav aria-label="Navigation principale" className="af-links">
+            {navigation.slice(0, 5).map(([id,label]) => <a key={id} href={"#" + id}>{label}</a>)}
           </nav>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <a
-              href="#partenaires"
-              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-black text-[#1D4ED8] bg-blue-50/80 hover:bg-blue-100 px-4 py-2.5 rounded-xl transition-all border border-blue-200"
-            >
-              <Building2 className="w-4 h-4 text-[#1D4ED8]" /> Espace RSE
-            </a>
-            <a
-              href="#don"
-              className="hidden sm:inline-flex items-center gap-2 text-sm font-black text-white bg-gradient-to-r from-[#BE185D] via-[#D946EF] to-[#1D4ED8] hover:opacity-95 px-4 py-3 rounded-2xl shadow-md transition-all hover:scale-102 hover:shadow-lg"
-            >
-              <Heart className="w-4 h-4 fill-white" /> Faire un Don
-            </a>
-            <button type="button" className="xl:hidden font-bold text-sm p-2 rounded-lg border border-pink-200 text-[#9D174D]" aria-expanded={menuOpen} aria-controls="mobile-nav" onClick={() => setMenuOpen(!menuOpen)}>
-              {menuOpen ? "Fermer" : "Menu"}
+          <div className="af-tools">
+            <a href="#don" className="af-btn" onClick={() => setMenuOpen(false)}><Heart size={17} /> Faire un don</a>
+            <button className="af-toggle" type="button" aria-label={menuOpen ? "Fermer" : "Menu"} aria-controls="mobile-nav" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
+              {menuOpen ? <X/> : <Menu/>}
             </button>
           </div>
         </div>
-        {menuOpen && (
-          <nav id="mobile-nav" aria-label="Navigation mobile" className="xl:hidden max-h-[70dvh] overflow-y-auto px-5 border-t border-pink-100 bg-white shadow-lg">
-            {Object.entries({mission:"Notre mission",documentaire:"Documentaire",barometre:"Baromètre",projets:"Projets",transparence:"Documents",galerie:"Galerie",don:"Faire un don",partenaires:"Partenariats",faq:"Questions fréquentes"}).map(([id,label]) => (
-              <a key={id} href={"#" + id} onClick={() => setMenuOpen(false)} className="block py-3 border-b border-slate-100 text-sm font-bold">{label}</a>
-            ))}
-          </nav>
-        )}
+        <nav id="mobile-nav" hidden={!menuOpen} aria-label="Navigation mobile">
+          {navigation.map(([id,label]) => <a key={id} href={"#" + id} onClick={() => setMenuOpen(false)}>{label}<ArrowRight size={16}/></a>)}
+        </nav>
       </header>
-
-      {/* 3. HERO BANNER : ÉLÉGANCE, FEMMES & RAYONNEMENT FAMILIAL */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-pink-50/70 via-amber-50/30 to-white py-9 sm:py-16 border-b border-pink-100/50">
-        {/* Cercles de lumière et rayonnement "Tokoss" */}
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-gradient-to-bl from-pink-200/40 via-purple-100/30 to-transparent rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-blue-200/30 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute top-1/2 left-1/3 w-80 h-80 bg-amber-200/30 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-
-            {/* Texte & Accroche */}
-            <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white text-[#BE185D] text-xs font-black border-2 border-pink-200 shadow-2xs">
-                <Crown className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                YAOUNDÉ · CAMEROUN
-              </div>
-
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 leading-[1.15] tracking-tight">
-                Quand une femme se relève, toute la{" "}
-                <span className="text-[#BE185D] bg-gradient-to-r from-pink-100/80 to-pink-50 px-2.5 py-0.5 rounded-2xl border border-pink-200 inline-block shadow-2xs">
-                  famille
-                </span>{" "}
-                retrouve la force de{" "}
-                <span className="text-[#1D4ED8] underline decoration-amber-400 decoration-wavy decoration-2">
-                  rayonner
-                </span>
-                .
-              </h1>
-
-              <p className="text-base sm:text-lg text-slate-700 leading-relaxed max-w-2xl font-normal">
-                À Yaoundé, l’AFDEEF organise des espaces de parole pour les mères, soutient leurs activités économiques et accompagne la scolarisation des enfants.
-              </p>
-
-              {/* Boutons d'appel à l'action Tokoss */}
-              <div className="flex flex-wrap items-center gap-4 pt-2">
-                <a
-                  href="#don"
-                  className="inline-flex items-center gap-2.5 font-black text-white bg-gradient-to-r from-[#BE185D] to-[#9D174D] hover:from-[#9D174D] hover:to-[#831843] px-7 py-4 rounded-2xl shadow-lg hover:shadow-xl transition-all"
-                >
-                  <Heart className="w-5 h-5 text-amber-200 fill-amber-200" />
-                  Soutenir une Mère & son Foyer
-                </a>
-                <a
-                  href="#documentaire"
-                  className="inline-flex items-center gap-2 font-black text-slate-800 bg-white hover:bg-slate-50 px-6 py-4 rounded-2xl border-2 border-pink-200 shadow-2xs transition-all hover:scale-102"
-                >
-                  <Play className="w-4 h-4 text-[#BE185D] fill-[#BE185D]" />
-                  Voir le documentaire
-                </a>
-              </div>
-
-              <a href="#projets" className="inline-flex gap-2 items-center font-bold text-[#1D4ED8] hover:underline">Découvrir nos trois projets <ArrowRight size={17} /></a>
-            </div>
-
-            {/* Photo Héroïque Sublime / Tableau des Femmes du Bureau */}
-            <div className="lg:col-span-5 relative">
-              <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-slate-100 aspect-4/3 sm:aspect-5/4">
-                <Image
-                  src="/images/panel_comite.jpg"
-                  alt="Comité Exécutif AFDEEF"
-                  fill
-                  className="object-cover"
-                  priority
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-transparent flex items-end p-6">
-                  <div className="text-white space-y-1">
-                    <span className="inline-block px-3 py-1 rounded-full bg-[#BE185D] text-white text-xs font-black uppercase tracking-wider shadow-2xs">
-                      Femmes de Cœur & de Terrain
-                    </span>
-                    <h3 className="font-bold text-lg leading-snug">
-                      Table Ronde AFDEEF sur le Burn-Out Maternel
-                    </h3>
-                    <p className="text-xs text-pink-200 font-medium">
-                      Présidence de Mme Elvire FOKAM • Salle Ineska Mode, Yaoundé
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Badge flottant d'accréditation */}
-              <div className="absolute -bottom-5 -left-5 bg-white p-4 rounded-2xl shadow-xl border-2 border-pink-200 hidden sm:flex items-center gap-3 max-w-xs">
-                <div className="w-12 h-12 rounded-xl bg-pink-100 text-[#BE185D] flex items-center justify-center shrink-0">
-                  <Shield className="w-7 h-7" />
-                </div>
-                <div className="text-xs">
-                  <p className="font-black text-slate-900">Organisation Déclarée</p>
-                  <p className="text-slate-600 font-mono text-[11px]">Récépissé N° 00000852/RDA</p>
-                </div>
+      <main id="contenu">
+        <section className="af-intro" aria-labelledby="af-title">
+          <div className="af-wrap af-split">
+            <div className="af-copy">
+              <p className="af-kicker">AFDEEF · Yaoundé, Cameroun</p>
+              <h1 id="af-title">Soutenir <br/>les mères, <br/><em>ensemble.</em></h1>
+              <p className="af-lead">À Yaoundé, nous réunissons les mères pour parler de l’épuisement, développer leurs activités et accompagner la scolarité des enfants.</p>
+              <div className="af-actions">
+                <a className="af-btn" href="#projets">Découvrir nos projets <ArrowRight size={18}/></a>
+                <a className="af-listen" href={contactLink("Bonjour AFDEEF, je souhaite échanger avec votre équipe.")} rel="noopener noreferrer" target="_blank"><MessageCircle size={19}/> Besoin d’écoute ?</a>
               </div>
             </div>
-
+            <figure className="af-feature" aria-label="Les femmes de l’AFDEEF">
+              <div className="af-photo">
+                <Image key={slide.image} src={slide.image} alt={slide.title} fill unoptimized priority sizes="(max-width: 800px) 95vw, 52vw" style={{objectPosition:slide.focus}}/>
+                <p aria-live="polite">{slide.title}</p>
+              </div>
+              <div className="af-controls">
+                <span aria-hidden="true">0{photo + 1} / 0{portraits.length}</span>
+                <button type="button" aria-label="Photo précédente" onClick={() => movePhoto(-1)}><ArrowLeft size={19}/></button>
+                <button type="button" aria-label="Photo suivante" onClick={() => movePhoto(1)}><ArrowRight size={19}/></button>
+              </div>
+            </figure>
           </div>
-        </div>
-      </section>
-
-      {/* 4. LE GRAND DOCUMENTAIRE OFFICIEL : « LE SILENCE DES MÈRES » */}
-      <section id="documentaire" className="py-20 bg-gradient-to-br from-[#1E1B4B] via-[#0F172A] to-[#1E3A8A] text-white relative overflow-hidden">
-        <div className="absolute top-0 right-1/4 w-96 h-96 bg-pink-500/10 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <div className="text-center max-w-3xl mx-auto space-y-4 mb-14">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-pink-500/20 text-pink-300 text-xs font-black uppercase tracking-wider border border-pink-400/40">
-              <Play className="w-3.5 h-3.5 fill-pink-300" /> Le Film Témoignage de Terrain
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
-              « Le Silence des Mères » : Le Documentaire Officiel AFDEEF
-            </h2>
-            <p className="text-blue-100 text-base leading-relaxed">
-              Quand la fatigue physique, mentale et financière épuise la femme au quotidien : découvrez
-              les paroles sans fard, les diagnostics médicaux et les pistes de libération collective.
-            </p>
+        </section>
+        <section id="documentaire" aria-labelledby="af-film">
+          <div className="af-wrap af-film">
+            <button onClick={() => setIsVideoModalOpen(true)} aria-label="Visionner le documentaire" className="af-poster">
+              <Image src="/images/assemblee_notes.jpg" unoptimized fill alt=""/>
+              <span><Play size={20} fill="currentColor"/></span>
+            </button>
+            <div><p className="af-kicker">Le documentaire · Novembre 2026</p>
+              <h2 id="af-film">Le silence des mères</h2>
+              <p>À Yaoundé, des femmes prennent la parole sur le burn-out familial.</p>
+            </div>
+            <button className="af-watch" onClick={() => setIsVideoModalOpen(true)}>Voir le film <ArrowUpRight size={19}/></button>
           </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            {/* Lecteur / Vignette Vidéo */}
-            <div className="lg:col-span-8">
-              <div className="relative rounded-3xl overflow-hidden border-2 border-pink-400/30 bg-slate-900 shadow-2xl aspect-16/9 group">
-                <Image
-                  src="/images/assemblee_notes.jpg"
-                  alt="Documentaire officiel AFDEEF"
-                  fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-slate-950/65 backdrop-blur-[2px] flex flex-col items-center justify-center p-6 text-center">
-                  <button
-                    onClick={() => setIsVideoModalOpen(true)}
-                    className="w-20 h-20 rounded-full bg-gradient-to-r from-[#BE185D] to-[#EA580C] text-white flex items-center justify-center shadow-2xl hover:scale-110 transition-all cursor-pointer ring-8 ring-pink-500/30"
-                    aria-label="Visionner le documentaire"
-                  >
-                    <Play className="w-8 h-8 fill-white ml-1" />
-                  </button>
-                  <p className="mt-5 font-black text-xl text-white">
-                    Visionner le Film Documentaire Officiel (Format 16:9)
-                  </p>
-                  <p className="text-xs text-amber-200 mt-1 font-medium">
-                    Tournage exclusif à Yaoundé • Interventions de Mme Elvire FOKAM & Dr Alvin Dzoko
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Verbatims & Témoignages */}
-            <div className="lg:col-span-4 space-y-4">
-              <div className="p-6 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 shadow-2xs">
-                <div className="flex items-center gap-2 text-pink-300 text-xs font-black uppercase tracking-wider mb-2">
-                  <Award className="w-4 h-4 text-pink-400" /> Mme Elvire FOKAM — Présidente Fondatrice
-                </div>
-                <blockquote className="text-sm italic text-pink-50 leading-relaxed font-medium">
-                  « Bien des femmes pensent que se faire plaisir est un péché. Elles portent la
-                  scolarité, les soins, la nourriture et les angoisses sans jamais s’accorder une
-                  pause. Sauver la mère, c’est préserver toute la famille. »
-                </blockquote>
-              </div>
-
-              <div className="p-6 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 shadow-2xs">
-                <div className="flex items-center gap-2 text-emerald-300 text-xs font-black uppercase tracking-wider mb-2">
-                  <Shield className="w-4 h-4 text-emerald-400" /> Dr Alvin Dzoko — Médecin Conseil
-                </div>
-                <blockquote className="text-sm italic text-blue-50 leading-relaxed font-medium">
-                  « Le stress prolongé et l’irritabilité matinale ne sont pas un défaut d’humeur, mais
-                  les signaux cliniques de la somatisation. L’AFDEEF crée ce refuge d’écoute
-                  indispensable. »
-                </blockquote>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-pink-500/20 border border-pink-400/40 flex items-center justify-between">
-                <div>
-                  <div className="text-[11px] font-black text-pink-300 uppercase">
-                    Besoin d’une oreille attentive ?
-                  </div>
-                  <div className="text-xs font-bold text-white">Contacter l’équipe</div>
-                </div>
-                <a
-                  href="https://wa.me/237678046426"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-4 py-2 rounded-xl bg-[#BE185D] hover:bg-[#9D174D] text-white text-xs font-bold transition-all inline-flex items-center gap-1.5 shadow-md"
-                >
-                  <Phone className="w-3.5 h-3.5" /> WhatsApp
-                </a>
-              </div>
-            </div>
+        </section>
+        <section id="mission" className="af-wrap af-mission">
+          <p className="af-kicker">L’association</p>
+          <h2>Ce que nous faisons ensemble</h2>
+          <div className="af-pillars">
+            {pillars.map(({title,body,icon:Icon,action,link}) => (
+              <article key={title}>
+                <Icon size={31} strokeWidth={1.7}/>
+                <h3>{title}</h3><p>{body}</p>
+                <a href={link}>{action} <ArrowRight size={16}/></a>
+              </article>
+            ))}
           </div>
-        </div>
-      </section>
-
-      {/* 5. LES 3 GRANDS PILIERS D'ACTION DE L'AFDEEF */}
-      <section id="mission" className="py-20 bg-slate-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
-            <span className="inline-block px-3.5 py-1 rounded-full bg-pink-100 text-[#BE185D] text-xs font-black uppercase tracking-wider border border-pink-200">
-              Nos Piliers Fondateurs
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-              3 Piliers d’Intervention pour l’Harmonie Familiale
-            </h2>
-            <p className="text-slate-600 text-base leading-relaxed">
-              Une démarche holistique qui traite à la fois le bien-être psychologique de la femme,
-              son indépendance financière et la protection durable des enfants.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {/* Pilier 1 : Rose Rubis / Santé Mentale */}
-            <div className="bg-white rounded-3xl p-8 border-2 border-pink-200 hover:shadow-xl transition-all flex flex-col justify-between group hover:-translate-y-1">
-              <div className="space-y-4">
-                <div className="w-16 h-16 rounded-2xl bg-pink-100 text-[#BE185D] flex items-center justify-center font-bold text-2xl group-hover:scale-110 transition-transform">
-                  <Heart className="w-8 h-8 fill-[#BE185D] text-[#BE185D]" />
-                </div>
-                <span className="inline-block text-xs font-extrabold text-[#BE185D] bg-pink-50 px-3 py-1 rounded-full border border-pink-200">
-                  ODD 3 • Santé & Bien-être
-                </span>
-                <h3 className="text-xl font-black text-slate-900">
-                  Santé Mentale, Prévention du Burn-Out & Octobre Rose
-                </h3>
-                <p className="text-sm text-slate-600 leading-relaxed font-normal">
-                  Permanences d’écoute psychologique gratuites, ateliers de désamorçage de l’épuisement
-                  maternel, campagnes de sensibilisation médicale (dépistage du cancer du sein) et
-                  groupes de parole confidentiels.
-                </p>
-              </div>
-              <ul className="mt-8 pt-6 border-t border-slate-100 space-y-2 text-xs text-slate-700 font-bold">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#16A34A]" /> Cellule d’assistance WhatsApp
-
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#16A34A]" /> Tables rondes thématiques
-                  trimestrielles
-                </li>
-              </ul>
-            </div>
-
-            {/* Pilier 2 : Vert Émeraude / Autonomie Économique */}
-            <div className="bg-white rounded-3xl p-8 border-2 border-emerald-200 hover:shadow-xl transition-all flex flex-col justify-between group hover:-translate-y-1">
-              <div className="space-y-4">
-                <div className="w-16 h-16 rounded-2xl bg-emerald-100 text-[#16A34A] flex items-center justify-center font-bold text-2xl group-hover:scale-110 transition-transform">
-                  <TrendingUp className="w-8 h-8 text-emerald-700" />
-                </div>
-                <span className="inline-block text-xs font-extrabold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
-                  ODD 5 & 8 • Travail Décent & Autonomie
-                </span>
-                <h3 className="text-xl font-black text-slate-900">
-                  Autonomie Économique & Fonds Rotatif Solidaire
-                </h3>
-                <p className="text-sm text-slate-600 leading-relaxed font-normal">
-                  Dotation de kits professionnels pour activités génératrices de revenus (AGR),
-                  formations pratiques en gestion budgétaire et mise en place de tontines de
-                  croissance pour l’émancipation financière des foyers.
-                </p>
-              </div>
-              <ul className="mt-8 pt-6 border-t border-slate-100 space-y-2 text-xs text-slate-700 font-bold">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#16A34A]" /> Fonds de micro-crédits à taux
-                  zéro
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#16A34A]" /> Accompagnement de 100 mères
-                  entrepreneures
-                </li>
-              </ul>
-            </div>
-
-            {/* Pilier 3 : Orange Safran / Protection Enfants & Famille */}
-            <div className="bg-white rounded-3xl p-8 border-2 border-orange-200 hover:shadow-xl transition-all flex flex-col justify-between group hover:-translate-y-1">
-              <div className="space-y-4">
-                <div className="w-16 h-16 rounded-2xl bg-orange-100 text-[#EA580C] flex items-center justify-center font-bold text-2xl group-hover:scale-110 transition-transform">
-                  <Users className="w-8 h-8 text-orange-600" />
-                </div>
-                <span className="inline-block text-xs font-extrabold text-orange-700 bg-orange-50 px-3 py-1 rounded-full border border-orange-200">
-                  ODD 4 & 10 • Protection & Enfance
-                </span>
-                <h3 className="text-xl font-black text-slate-900">
-                  Protection de l’Enfant & Soutien aux Orphelinats
-                </h3>
-                <p className="text-sm text-slate-600 leading-relaxed font-normal">
-                  Prise en charge des bourses et fournitures scolaires pour orphelins, dons de denrées
-                  de première nécessité, arbres de Noël solidaires et médiation familiale pour
-                  restaurer l’affection au sein du foyer.
-                </p>
-              </div>
-              <ul className="mt-8 pt-6 border-t border-slate-100 space-y-2 text-xs text-slate-700 font-bold">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#16A34A]" /> Bourses de scolarisation
-                  directes
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#16A34A]" /> Partenariats avec orphelinats
-                  de Yaoundé
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 5-BIS. LE BAROMÈTRE INTERACTIF « MÈRE DEBOUT » (AUTO-ÉVALUATION BIENVEILLANTE DU BURN-OUT) */}
+        </section>
       <section id="barometre" className="py-20 bg-gradient-to-b from-pink-50/80 via-white to-amber-50/40 border-y border-pink-100">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto space-y-3 mb-12">
@@ -891,6 +557,11 @@ export default function HomePage() {
               <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
                 Nos projets 2026–2027
               </h2>
+              <label className="af-currency" style={{justifyContent:"flex-start"}}>Devise indicative
+                <select value={currency} onChange={e => setCurrency(e.target.value as typeof currency)}>
+                  <option value="XAF">FCFA</option><option value="EUR">EUR</option><option value="USD">USD</option>
+                </select>
+              </label>
               <p className="text-slate-600 text-sm max-w-2xl mt-2 font-medium">
                 Découvrez les objectifs de chaque projet et demandez le budget détaillé à l’équipe.
               </p>
@@ -902,7 +573,7 @@ export default function HomePage() {
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[#BE185D] hover:bg-[#9D174D] text-white font-extrabold transition-all text-sm shadow-md"
               >
                 <Download className="w-4 h-4" />
-                Télécharger le Cahier des Projets (PDF)
+                Télécharger le cahier des projets (PDF)
               </a>
             </div>
           </div>
@@ -948,7 +619,7 @@ export default function HomePage() {
                       }}
                       className="w-full inline-flex items-center justify-center gap-2 font-black text-xs bg-gradient-to-r from-[#BE185D] to-[#9D174D] hover:from-[#9D174D] hover:to-[#831843] text-white py-3.5 px-4 rounded-xl transition-all cursor-pointer shadow-md"
                     >
-                      Co-Financer ce Projet <ArrowRight className="w-4 h-4" />
+                      Soutenir ce projet <ArrowRight className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
@@ -1072,6 +743,11 @@ export default function HomePage() {
             <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
               Proposer un don
             </h2>
+            <label className="af-currency">Afficher les montants en
+              <select value={currency} onChange={e => setCurrency(e.target.value as typeof currency)}>
+                <option value="XAF">FCFA</option><option value="EUR">EUR</option><option value="USD">USD</option>
+              </select>
+            </label>
             <p className="text-slate-600 text-sm max-w-xl mx-auto font-medium">
               Sélectionnez un projet, puis échangez avec l’équipe pour connaître les modes de contribution disponibles. Les conversions en euros et dollars sont indicatives.
             </p>
@@ -1301,7 +977,7 @@ export default function HomePage() {
 
             {/* Formulaire de Contact Bailleurs */}
             <div id="contact" className="lg:col-span-5 bg-white text-slate-800 rounded-3xl p-8 shadow-2xl">
-              <h3 className="text-lg font-black text-slate-900 mb-1">Prendre Contact avec la Direction</h3>
+              <h3 className="text-lg font-black text-slate-900 mb-1">Écrire à l’association</h3>
               <p className="text-xs text-slate-500 mb-6 font-medium">
                 Pour toute convention de subvention, mécénat ou demande d’audit.
               </p>
@@ -1390,7 +1066,7 @@ export default function HomePage() {
               Questions Fréquentes
             </span>
             <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-              Tout ce que vous devez savoir sur l’AFDEEF
+              Questions fréquentes
             </h2>
             <p className="text-slate-600 text-sm max-w-xl mx-auto font-medium">
               Dons, justificatifs, bénévolat et demandes d’écoute.
@@ -1429,6 +1105,7 @@ export default function HomePage() {
       </section>
 
       {/* 12. FOOTER INSTITUTIONNEL AVEC LISERÉ FÉMININ & COORDONNÉES COMPLÈTES */}
+      </main>
       <footer className="bg-slate-950 text-slate-400 text-xs py-14 border-t-4 border-[#BE185D]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
@@ -1494,7 +1171,7 @@ export default function HomePage() {
                 </li>
                 <li>
                   <a href="#transparence" className="hover:text-white transition-colors">
-                    Statuts & Reçu Préfectoral
+                    Demander des documents
                   </a>
                 </li>
                 <li>
@@ -1522,16 +1199,16 @@ export default function HomePage() {
       </footer>
 
       {/* 13. WIDGET FLOTTANT PERMANENT D'URGENCE / WHATSAPP */}
-      <div className="fixed bottom-6 right-6 z-50">
+      <div className="fixed bottom-4 right-4 z-40">
         <a
           href="https://wa.me/237678046426?text=Bonjour%20l'équipe%20AFDEEF,%20j'ai%20besoin%20d'une%20écoute%20ou%20d'un%20renseignement"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-2.5 bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-3 rounded-full shadow-2xl transition-all hover:scale-105 border-2 border-white cursor-pointer"
+          className="flex items-center gap-2.5 bg-emerald-700 hover:bg-emerald-800 text-white p-3 rounded-full shadow-lg transition-all hover:scale-105 border-2 border-white cursor-pointer"
           title="Ligne d'écoute WhatsApp directe"
         >
           <Phone className="w-4 h-4 fill-white" />
-          <span className="text-xs font-black hidden sm:inline">Écoute WhatsApp</span>
+          <span className="text-xs font-black hidden sm:inline">WhatsApp</span>
         </a>
       </div>
 

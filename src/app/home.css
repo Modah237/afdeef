@@ -1,0 +1,116 @@
+/* AFDEEF public homepage */
+#accueil {
+  --ink: #142743;
+  --ruby: #b51550;
+  --paper: #fff9f5;
+  --serif: Georgia, 'Times New Roman', serif;
+  color: var(--ink);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: white;
+}
+.af-wrap { width: min(90%, 1260px); margin-inline:auto; }
+.af-skip {position:fixed;top:-100px;left:12px;background:white;padding:12px;z-index:100;}
+.af-skip:focus {top:8px}
+.af-head {position:sticky;top:0;background:white;z-index:40;border-bottom:1px solid #14274312}
+.af-row,.af-tools,.af-links,.af-btn,.af-listen,.af-actions,.af-controls,.af-watch,.af-pillars a {display:flex;align-items:center}
+.af-row {height:86px;justify-content:space-between;gap:20px}
+.af-brand img {width:clamp(168px,17vw,236px);height:auto}
+.af-links {gap:clamp(16px,2.1vw,38px);font-size:14px;font-weight:650}
+.af-links a {padding-block:12px}
+.af-links a:hover,.af-listen:hover {color:var(--ruby);text-decoration:underline;text-underline-offset:6px}
+.af-tools,.af-btn,.af-listen,.af-watch,.af-pillars a {gap:10px}
+.af-btn,.af-watch {justify-content:center;border-radius:32px;font-weight:730;padding:15px 24px;font-size:14px;line-height:1.45;transition:background .2s,transform .2s}
+.af-btn {background:var(--ruby);color:white}
+.af-btn:hover {background:#931342;transform:translateY(-2px)}
+.af-toggle,#mobile-nav {display:none}
+.af-intro {background:var(--paper);overflow:hidden}
+.af-split {display:grid;grid-template-columns:46fr 54fr;align-items:center;gap:4%;padding-block:clamp(40px,4.4vw,75px)}
+.af-kicker {display:flex;align-items:center;gap:12px;color:var(--ruby);font-size:12px;letter-spacing:.13em;font-weight:800;text-transform:uppercase}
+.af-kicker:before {content:"";height:3px;width:31px;background:#da8b1b}
+.af-copy h1,#accueil section h2,.af-pillars h3 {font-family:var(--serif);font-weight:580;letter-spacing:-.04em;text-wrap:balance}
+.af-copy h1 {font-size:clamp(54px,6.05vw,88px);line-height:1.01;margin:24px 0}
+.af-copy h1 em {color:var(--ruby);font-weight:530;font-style:italic}
+.af-lead {color:#394960;max-width:31em;font-size:clamp(16px,1.26vw,19px);line-height:1.7}
+.af-actions {flex-wrap:wrap;gap:16px 24px;margin-top:30px}
+.af-listen {font-weight:700;font-size:14px;min-height:42px}
+.af-listen svg {color:#14704d}
+.af-feature {position:relative;isolation:isolate;margin:0 0 10px 0}
+.af-feature:before {content:"";position:absolute;inset:9% -12px -12px 14%;border-radius:22px 22px 100px 22px;background:#efb749;z-index:-1}
+.af-photo {position:relative;aspect-ratio:1.21;border-radius:100px 22px 100px 22px;overflow:hidden;background:#f7dfcc}
+.af-photo img,.af-poster img {object-fit:cover}
+.af-photo p {position:absolute;inset:auto 0 0;padding:85px 30px 29px;color:white;font-weight:650;font-size:15px;background:linear-gradient(transparent,#0c1729d9);padding-right:105px}
+.af-controls {position:absolute;right:20px;top:20px;background:white;border-radius:40px;padding:4px 5px 4px 15px;box-shadow:0 4px 14px #1026401f}
+.af-controls span {font-size:12px;font-weight:750;letter-spacing:.04em;margin-right:8px;font-variant-numeric:tabular-nums}
+.af-controls button,.af-toggle {border-radius:50%;width:40px;height:40px;place-items:center;cursor:pointer}
+.af-controls button {display:grid}
+.af-controls button:hover,.af-toggle:hover {background:#fce7ef;color:var(--ruby)}
+#documentaire {background:#142743;color:white;padding:34px 0}
+.af-film {display:grid;grid-template-columns:195px 1fr auto;align-items:center;gap:32px}
+.af-poster {aspect-ratio:1.65;position:relative;display:grid;place-items:center;overflow:hidden;border-radius:14px;cursor:pointer;background:#223956}
+.af-poster img {object-position:center 60%;opacity:.8}
+.af-poster span {position:relative;display:grid;place-items:center;background:#fff;color:var(--ruby);height:50px;width:50px;border-radius:50%;transition:transform .2s}
+.af-poster:hover span {transform:scale(1.12)}
+.af-film .af-kicker {color:#ffcf78;font-size:11px}
+#accueil .af-film h2 {font-size:clamp(31px,3vw,44px);line-height:1.16;margin:8px 0}
+.af-film p:last-child {font-size:15px;color:#e1e9f4;line-height:1.6}
+.af-watch {border:1px solid #ffffff82;cursor:pointer}
+.af-watch:hover {background:white;color:var(--ink)}
+#accueil .af-mission {padding-block:clamp(60px,7vw,100px)}
+#accueil .af-mission h2 {margin:16px 0 38px;font-size:clamp(36px,4vw,58px);line-height:1.1}
+.af-pillars {display:grid;grid-template-columns:repeat(3,1fr);gap:5%}
+.af-pillars article {--accent:var(--ruby);border-top:2px solid var(--accent);padding-top:24px;display:flex;flex-direction:column;align-items:start}
+.af-pillars article:nth-child(2) {--accent:#16644c}
+.af-pillars article:nth-child(3) {--accent:#254eb3}
+.af-pillars svg,.af-pillars a {color:var(--accent)}
+.af-pillars h3 {font-size:26px;line-height:1.2;margin:18px 0 12px}
+.af-pillars p {line-height:1.7;color:#42546b;margin-bottom:22px}
+.af-pillars a {font-weight:700;margin-top:auto;font-size:14px}
+.af-pillars a:hover {text-decoration:underline}
+#accueil main section:not(.af-intro) .text-xs {font-size:.875rem;line-height:1.55}
+#accueil main section button {cursor:pointer}
+#accueil main section h2 {line-height:1.13}
+#accueil section[id] {scroll-margin-top:0}
+.af-currency {display:flex;align-items:center;justify-content:center;gap:8px;margin:18px auto 0;font-weight:650;font-size:14px}
+.af-currency select {border:1px solid #cbd5e1;border-radius:10px;padding:9px;background:white}
+#accueil :focus-visible {outline:3px solid #e69925;outline-offset:3px}
+@media(max-width:1030px){
+  .af-links {display:none}
+  .af-toggle {display:grid}
+  #mobile-nav:not([hidden]) {display:grid;position:absolute;inset:100% 0 auto;background:white;padding:5px 5% 15px;box-shadow:0 20px 25px #14274314;max-height:75dvh;overflow:auto}
+  #mobile-nav a {display:flex;align-items:center;justify-content:space-between;padding:13px 0;font-weight:700;border-top:1px solid #eee}
+  .af-photo {aspect-ratio:.9}
+  .af-actions {gap:8px 16px}
+  .af-film {grid-template-columns:155px 1fr auto;gap:20px}
+}
+@media(max-width:800px){
+  .af-split {grid-template-columns:1fr;gap:30px;padding:34px 0 42px}
+  .af-row {height:70px;gap:5px}
+  .af-brand img {width:min(41vw,190px)}
+  .af-tools {gap:4px}
+  .af-tools .af-btn {font-size:12px;padding:11px 14px;gap:6px}
+  .af-copy h1 {font-size:clamp(43px,10.4vw,68px);margin:16px 0;line-height:1.03}
+  .af-copy h1 br {display:none}
+  .af-kicker {font-size:10px}
+  .af-lead {font-size:15px;line-height:1.6;max-width:40em}
+  .af-actions {margin-top:20px;gap:6px 16px}
+  .af-actions a {font-size:13px;gap:6px}
+  .af-actions .af-btn {padding:13px 16px}
+  .af-photo {aspect-ratio:1.38;border-radius:56px 14px 56px 14px}
+  .af-photo p {padding:52px 20px 18px;font-size:13px}
+  .af-controls {top:10px;right:10px;padding:1px 3px 1px 12px}
+  .af-controls button {width:37px;height:38px}
+  .af-feature:before {inset:12% -7px -7px 12%;border-radius:14px 14px 56px 14px}
+  .af-film {grid-template-columns:1fr 1fr;gap:16px}
+  .af-film>div {grid-column:1/-1;grid-row:1}
+  .af-watch {justify-self:start;padding:12px 16px;font-size:13px}
+  .af-pillars {grid-template-columns:1fr;gap:32px}
+  .af-pillars article {padding-top:18px}
+  .af-pillars h3 {margin-top:12px}
+  #accueil section[id] h2 {font-size:clamp(30px,6vw,39px)}
+}
+@media(max-width:390px){
+ .af-tools .af-btn svg {display:none}
+ .af-actions a {font-size:12px}
+ .af-actions .af-btn {padding-inline:12px}
+ .af-actions {column-gap:10px}
+}
