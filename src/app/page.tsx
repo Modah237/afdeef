@@ -5,7 +5,6 @@ import Image from "next/image";
 import {
   Heart,
   Shield,
-  FileText,
   Phone,
   Mail,
   MapPin,
@@ -15,28 +14,16 @@ import {
   TrendingUp,
   Award,
   ArrowRight,
-  ExternalLink,
   ChevronRight,
   Play,
-  Share2,
-  Calendar,
   Sparkles,
-  DollarSign,
   Smartphone,
   CreditCard,
   Building2,
-  AlertCircle,
-  HelpCircle,
-  Sun,
-  Smile,
   Globe,
   Check,
   ChevronDown,
-  Layers,
-  Percent,
-  BookOpen,
   Crown,
-  BadgeCheck,
 } from "lucide-react";
 
 export default function HomePage() {
@@ -61,9 +48,25 @@ export default function HomePage() {
 
   // Baromètre Mère Debout state
   const [barometerCurrentQ, setBarometerCurrentQ] = useState<number>(0);
-  const [barometerAnswers, setBarometerAnswers] = useState<number[]>([0, 0, 0, 0]);
+  const [barometerAnswers, setBarometerAnswers] = useState<number[]>([]);
   const [isBarometerFinished, setIsBarometerFinished] = useState<boolean>(false);
-  const [dataRoomDownloaded, setDataRoomDownloaded] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const amount = customAmountXAF === "" ? selectedAmountXAF : Number(customAmountXAF);
+  const validAmount = (!customAmountXAF || /^[0-9]+$/.test(customAmountXAF)) && Number.isSafeInteger(amount) && amount > 0;
+  const method = { fapshi_momo: "MTN MoMo", fapshi_om: "Orange Money", card: "carte bancaire", bank: "virement bancaire" }[paymentMethod];
+  const contactLink = (message: string) => "https://wa.me/237678046426?text=" + encodeURIComponent(message);
+
+  React.useEffect(() => {
+    if (!menuOpen && !isVideoModalOpen) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        setIsVideoModalOpen(false);
+      }
+    };
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, [menuOpen, isVideoModalOpen]);
 
   const barometerQuestions = [
     {
@@ -114,40 +117,40 @@ export default function HomePage() {
 
   const barometerTotalScore = barometerAnswers.reduce((a, b) => a + b, 0);
 
-  const getBarometerDiagnosis = (score: number) => {
+  const getBarometerResult = (score: number) => {
     if (score <= 3) {
       return {
-        level: "Énergie Rayonnante & Équilibrée",
+        level: "Peu de difficultés signalées",
         tag: "Équilibre Préservé",
         color: "text-emerald-800 bg-emerald-50 border-emerald-300",
         badge: "bg-emerald-100 text-emerald-800 border-emerald-300",
         barColor: "bg-emerald-500",
-        summary: "Bravo ! Vous parvenez à maintenir un bon équilibre de vie.",
-        advice: "Votre résilience et votre organisation protègent votre foyer. Rejoignez nos cercles de parole AFDEEF pour partager votre expérience et encourager d'autres mères de la communauté.",
-        whatsappText: `Bonjour l'équipe AFDEEF, j'ai réalisé le Baromètre Mère Debout (Score : ${score}/12 - Énergie Équilibrée). Je souhaite rejoindre vos ateliers de sororité.`,
+        summary: "Vous avez signalé peu de difficultés dans ces quatre situations.",
+        advice: "Quels moments vous permettent de souffler ? Vous pouvez aussi découvrir les ateliers de l’association.",
+        whatsappText: "Bonjour AFDEEF, je souhaite découvrir vos ateliers.",
       };
     }
     if (score <= 7) {
       return {
-        level: "Charge Mentale Modérée (Zone de Vigilance)",
+        level: "Des moments de fatigue",
         tag: "Vigilance & Prévention",
         color: "text-amber-900 bg-amber-50 border-amber-300",
         badge: "bg-amber-100 text-amber-800 border-amber-300",
         barColor: "bg-amber-500",
-        summary: "Attention : vous accumulez une fatigue silencieuse.",
-        advice: "Vous portez beaucoup sur vos épaules sans vous accorder le droit de souffler. N'attendez pas la rupture physique ou émotionnelle : venez participer à un atelier de décompression AFDEEF.",
-        whatsappText: `Bonjour l'équipe AFDEEF, j'ai réalisé le Baromètre Mère Debout (Score : ${score}/12 - Zone de Vigilance). J'aimerais participer à un atelier de décompression et échanger avec une conseillère.`,
+        summary: "Vous signalez des moments où les responsabilités vous pèsent.",
+        advice: "Vous pouvez en parler avec une personne de confiance ou demander un échange à l’équipe.",
+        whatsappText: "Bonjour AFDEEF, je souhaite échanger avec votre équipe.",
       };
     }
     return {
-      level: "Alerte Épuisement & Surcharge Maternelle",
-      tag: "Prise en Charge Urgente & Bienveillante",
+      level: "Des difficultés fréquentes",
+      tag: "Demander du soutien",
       color: "text-rose-900 bg-rose-50 border-rose-300",
       badge: "bg-rose-100 text-rose-800 border-rose-300",
       barColor: "bg-rose-500",
-      summary: "Vous êtes en zone d'alerte clinique de burn-out maternel.",
-      advice: "Ce n'est ni un échec personnel, ni un manque d'amour : vous avez simplement trop porté toute seule face à l'adversité. Notre cellule d'écoute confidentielle, encadrée par le Dr Alvin Dzoko et nos conseillères, vous accueille gratuitement les bras ouverts sans aucun jugement.",
-      whatsappText: `Bonjour l'équipe AFDEEF, j'ai réalisé le Baromètre Mère Debout (Score : ${score}/12 - Alerte Épuisement). J'ai besoin d'une écoute confidentielle et d'un accompagnement bienveillant.`,
+      summary: "Vous signalez plusieurs moments difficiles dans votre quotidien.",
+      advice: "Vous pouvez demander un échange à l’équipe. Vos réponses et votre score restent sur cet appareil et ne figurent pas dans le message WhatsApp.",
+      whatsappText: "Bonjour AFDEEF, je souhaite demander un rendez-vous.",
     };
   };
 
@@ -167,14 +170,12 @@ export default function HomePage() {
       title: "Cellule d'Écoute & Lutte contre le Burn-Out Maternel",
       tag: "Santé Mentale & Sororité",
       targetXAF: 7500000,
-      raisedXAF: 4350000,
       beneficiaries: "350 mères et leurs foyers",
       odd: "ODD 3 : Santé & Bien-être",
       accent: "#BE185D", // Rose rubis
       badgeColor: "bg-pink-100 text-[#BE185D] border-pink-200",
       description:
         "Permanences d'écoute psychologique confidentielles, ateliers de décompression pour mères surmenées et accompagnement médical bienveillant.",
-      impactExample: "25 000 FCFA = 1 prise en charge psycho-émotionnelle complète d'une mère.",
       urgent: true,
     },
     {
@@ -182,14 +183,12 @@ export default function HomePage() {
       title: "Fonds Rotatif d'Autonomie Économique pour 100 Mères",
       tag: "Autonomie & Entrepreneuriat",
       targetXAF: 12000000,
-      raisedXAF: 5200000,
       beneficiaries: "100 femmes cheffes de foyer",
       odd: "ODD 5 & 8 : Égalité & Travail Décent",
       accent: "#16A34A", // Vert émeraude
       badgeColor: "bg-emerald-100 text-emerald-800 border-emerald-200",
       description:
         "Micro-financements à taux zéro, formations pratiques en gestion commerciale et kits de démarrage pour activités génératrices de revenus.",
-      impactExample: "50 000 FCFA = 1 kit d'amorçage commercial complet pour une micro-entreprise.",
       urgent: false,
     },
     {
@@ -197,14 +196,12 @@ export default function HomePage() {
       title: "Caravane Éducation & Soutien aux Enfants Vulnérables",
       tag: "Protection & Orphelinats",
       targetXAF: 5000000,
-      raisedXAF: 3600000,
       beneficiaries: "200 orphelins et enfants scolarisés",
       odd: "ODD 4 : Éducation de Qualité",
       accent: "#EA580C", // Orange safran
       badgeColor: "bg-amber-100 text-amber-800 border-amber-200",
       description:
         "Prise en charge des bourses et fournitures scolaires, distributions de denrées essentielles et accompagnement affectif des orphelinats partenaires.",
-      impactExample: "15 000 FCFA = 1 pack scolaire complet (frais + livres + uniforme).",
       urgent: false,
     },
   ];
@@ -255,46 +252,46 @@ export default function HomePage() {
 
   const faqs = [
     {
-      q: "Comment les fonds collectés par l'AFDEEF sont-ils contrôlés et utilisés ?",
-      a: "L'AFDEEF applique un protocole de gouvernance stricte : 84% des fonds vont directement aux programmes d'aide sur le terrain (santé mentale, kits scolaires, micro-crédits AGR), 10% financent la permanence d'écoute et 6% couvrent l'administration et les audits légaux. Des rapports d'exécution semestriels sont transmis à tous nos partenaires.",
+      q: "Comment connaître l’utilisation de mon don ?",
+      a: "Indiquez le projet qui vous intéresse. Demandez à l’équipe son budget, les actions prévues et les justificatifs disponibles avant de vous engager.",
     },
     {
-      q: "Les dons aux entreprises bénéficient-ils d'avantages fiscaux au Cameroun ?",
-      a: "Oui. Conformément à l'Article 7 du Code Général des Impôts (CGI) du Cameroun, les dons et libéralités consentis aux associations à but non lucratif légalement déclarées (Récépissé N° 00000852/RDA) sont déductibles du résultat fiscal dans la limite légale autorisée.",
+      q: "Comment obtenir un justificatif ?",
+      a: "Précisez à l’équipe le document souhaité avant tout versement. Pour une entreprise, le formulaire de partenariat permet aussi de demander les pièces nécessaires à votre dossier.",
     },
     {
-      q: "Comment faire un don depuis la diaspora (Europe, USA, Canada) ?",
-      a: "Vous pouvez faire un don instantané par Carte Bancaire internationale (Visa / MasterCard) ou demander notre Relevé d'Identité Bancaire (RIB/IBAN officiel) pour un virement bancaire sécurisé vers le compte associatif de l'AFDEEF.",
+      q: "Comment soutenir un projet depuis l’étranger ?",
+      a: "Choisissez un projet et un montant en FCFA. Ouvrez la discussion sur WhatsApp pour vérifier les modalités possibles depuis votre pays. Les conversions en euros et dollars sont indicatives.",
     },
     {
-      q: "Comment rejoindre l'AFDEEF en tant que membre ou bénévole ?",
-      a: "Toute femme dynamique désireuse de s'engager pour l'épanouissement des foyers et la résilience collective peut adhérer en prenant contact directement via notre permanence WhatsApp au +237 678 04 64 26 ou en renseignant notre formulaire.",
+      q: "Comment rejoindre l’AFDEEF comme bénévole ?",
+      a: "Contactez l’équipe au +237 678 04 64 26 et indiquez votre ville, vos disponibilités et les activités qui vous intéressent.",
     },
     {
-      q: "Je me sens épuisée et au bord de la rupture : puis-je bénéficier d'une aide d'urgence ?",
-      a: "Oui. Notre cellule d'écoute est anonyme, confidentielle et entièrement gratuite. Écrivez ou appelez notre ligne d'assistance au +237 678 04 64 26 pour être orientée vers nos praticiennes d'écoute et nos médecins conseils.",
+      q: "Comment demander une écoute ?",
+      a: "Vous pouvez demander un échange au +237 678 04 64 26 sans communiquer vos réponses au baromètre. Ce contact associatif ne remplace pas un service d’urgence.",
     },
   ];
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#FCFCFD] text-slate-800 antialiased selection:bg-pink-100 selection:text-pink-900">
-      
+    <div id="accueil" className="flex flex-col min-h-screen bg-[#FCFCFD] text-slate-800 antialiased selection:bg-pink-100 selection:text-pink-900">
+
       {/* 1. TOP BAR LUMINEUSE & DEVISE OFFICIELLE */}
       <div className="bg-gradient-to-r from-pink-50 via-amber-50/60 to-blue-50 text-slate-700 text-xs py-2.5 px-4 border-b border-pink-100">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-          
-          <div className="flex items-center gap-2 flex-wrap">
+
+          <div className="hidden md:flex items-center gap-2 flex-wrap">
             <span className="inline-flex items-center gap-1 font-black text-[#BE185D] bg-white px-3 py-0.5 rounded-full border border-pink-200 shadow-2xs">
-              <Sparkles className="w-3.5 h-3.5 text-[#BE185D]" /> Organisation Reconnue d'Utilité Sociale
+              <Sparkles className="w-3.5 h-3.5 text-[#BE185D]" /> Association AFDEEF
             </span>
-            <span className="font-mono text-slate-800 font-bold">
+            <span className="hidden sm:inline font-mono text-slate-800 font-bold">
               Récépissé N° 00000852/RDA/JO6/A2/SAAJP/BAPP
             </span>
             <span className="hidden md:inline text-slate-400">•</span>
             <span className="hidden md:inline text-slate-600 font-medium">Préfecture du Mfoundi • Yaoundé</span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {/* Currency selector for Diaspora */}
             <div className="flex items-center gap-1 bg-white px-2.5 py-1 rounded-xl border border-pink-200 text-[11px] font-black text-slate-700 shadow-2xs">
               <Globe className="w-3.5 h-3.5 text-pink-500" />
@@ -336,12 +333,11 @@ export default function HomePage() {
       {/* 2. HEADER PRINCIPAL AVEC LOGO VECTORIEL VECTOR-CRISP SUBLIME */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-pink-100/70 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-24 flex items-center justify-between">
-          
+
           {/* Logo Authentique Officiel AFDEEF */}
-          <a href="#" className="flex items-center gap-3 group">
+          <a href="#accueil" aria-label="AFDEEF — Accueil" className="min-w-0 flex items-center gap-3 group">
             <div className="relative h-16 sm:h-20 w-auto transition-transform group-hover:scale-102 flex items-center">
-              <img
-                src="/images/logo_afdeef_complet.png"
+              <Image unoptimized width={600} height={240} src="/images/logo_afdeef_complet.png"
                 alt="Logo Officiel AFDEEF — Association des Femmes Dynamiques Engagées pour l'Épanouissement de la Famille"
                 className="h-full w-auto object-contain"
               />
@@ -349,7 +345,7 @@ export default function HomePage() {
           </a>
 
           {/* Navigation standard raffinée */}
-          <nav className="hidden lg:flex items-center gap-5 text-sm font-bold text-slate-700">
+          <nav className="hidden xl:flex items-center gap-3 text-xs font-bold text-slate-700">
             <a href="#mission" className="hover:text-[#BE185D] transition-colors">
               Nos Piliers
             </a>
@@ -368,7 +364,7 @@ export default function HomePage() {
               className="text-[#1D4ED8] hover:text-[#1E40AF] font-black transition-colors flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 shadow-2xs"
             >
               <Shield className="w-3.5 h-3.5 text-[#1D4ED8]" />
-              Data Room Bailleurs
+              Documents
             </a>
             <a href="#documentaire" className="hover:text-[#BE185D] transition-colors">
               Documentaire
@@ -381,7 +377,7 @@ export default function HomePage() {
             </a>
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 shrink-0">
             <a
               href="#partenaires"
               className="hidden sm:inline-flex items-center gap-1.5 text-xs font-black text-[#1D4ED8] bg-blue-50/80 hover:bg-blue-100 px-4 py-2.5 rounded-xl transition-all border border-blue-200"
@@ -390,16 +386,26 @@ export default function HomePage() {
             </a>
             <a
               href="#don"
-              className="inline-flex items-center gap-2 text-sm font-black text-white bg-gradient-to-r from-[#BE185D] via-[#D946EF] to-[#1D4ED8] hover:opacity-95 px-6 py-3 rounded-2xl shadow-md transition-all hover:scale-102 hover:shadow-lg"
+              className="hidden sm:inline-flex items-center gap-2 text-sm font-black text-white bg-gradient-to-r from-[#BE185D] via-[#D946EF] to-[#1D4ED8] hover:opacity-95 px-4 py-3 rounded-2xl shadow-md transition-all hover:scale-102 hover:shadow-lg"
             >
               <Heart className="w-4 h-4 fill-white" /> Faire un Don
             </a>
+            <button type="button" className="xl:hidden font-bold text-sm p-2 rounded-lg border border-pink-200 text-[#9D174D]" aria-expanded={menuOpen} aria-controls="mobile-nav" onClick={() => setMenuOpen(!menuOpen)}>
+              {menuOpen ? "Fermer" : "Menu"}
+            </button>
           </div>
         </div>
+        {menuOpen && (
+          <nav id="mobile-nav" aria-label="Navigation mobile" className="xl:hidden max-h-[70dvh] overflow-y-auto px-5 border-t border-pink-100 bg-white shadow-lg">
+            {Object.entries({mission:"Notre mission",documentaire:"Documentaire",barometre:"Baromètre",projets:"Projets",transparence:"Documents",galerie:"Galerie",don:"Faire un don",partenaires:"Partenariats",faq:"Questions fréquentes"}).map(([id,label]) => (
+              <a key={id} href={"#" + id} onClick={() => setMenuOpen(false)} className="block py-3 border-b border-slate-100 text-sm font-bold">{label}</a>
+            ))}
+          </nav>
+        )}
       </header>
 
       {/* 3. HERO BANNER : ÉLÉGANCE, FEMMES & RAYONNEMENT FAMILIAL */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-pink-50/70 via-amber-50/30 to-white py-16 sm:py-24 border-b border-pink-100/50">
+      <section className="relative overflow-hidden bg-gradient-to-b from-pink-50/70 via-amber-50/30 to-white py-9 sm:py-16 border-b border-pink-100/50">
         {/* Cercles de lumière et rayonnement "Tokoss" */}
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-gradient-to-bl from-pink-200/40 via-purple-100/30 to-transparent rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-96 h-96 bg-blue-200/30 rounded-full blur-3xl pointer-events-none" />
@@ -407,30 +413,28 @@ export default function HomePage() {
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            
+
             {/* Texte & Accroche */}
             <div className="lg:col-span-7 space-y-6">
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white text-[#BE185D] text-xs font-black border-2 border-pink-200 shadow-2xs">
                 <Crown className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                MOUVEMENT DES FEMMES ENGAGÉES POUR L'ÉPANOUISSEMENT FAMILIAL
+                YAOUNDÉ · CAMEROUN
               </div>
 
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 leading-[1.15] tracking-tight">
-                Quand une femme se relève, c'est toute la{" "}
+                Quand une femme se relève, toute la{" "}
                 <span className="text-[#BE185D] bg-gradient-to-r from-pink-100/80 to-pink-50 px-2.5 py-0.5 rounded-2xl border border-pink-200 inline-block shadow-2xs">
                   famille
                 </span>{" "}
-                qui retrouve la force de{" "}
+                retrouve la force de{" "}
                 <span className="text-[#1D4ED8] underline decoration-amber-400 decoration-wavy decoration-2">
                   rayonner
                 </span>
                 .
               </h1>
 
-              <p className="text-lg text-slate-700 leading-relaxed max-w-2xl font-normal">
-                Basée à Yaoundé, l’**AFDEEF** est la première organisation communautaire camerounaise à
-                briser le tabou du **burn-out maternel**, à propulser l’**autonomie économique des
-                mères** et à sécuriser la **scolarisation des enfants orphelins**.
+              <p className="text-base sm:text-lg text-slate-700 leading-relaxed max-w-2xl font-normal">
+                À Yaoundé, l’AFDEEF organise des espaces de parole pour les mères, soutient leurs activités économiques et accompagne la scolarisation des enfants.
               </p>
 
               {/* Boutons d'appel à l'action Tokoss */}
@@ -447,29 +451,11 @@ export default function HomePage() {
                   className="inline-flex items-center gap-2 font-black text-slate-800 bg-white hover:bg-slate-50 px-6 py-4 rounded-2xl border-2 border-pink-200 shadow-2xs transition-all hover:scale-102"
                 >
                   <Play className="w-4 h-4 text-[#BE185D] fill-[#BE185D]" />
-                  Voir le Documentaire Officiel (16:9)
+                  Voir le documentaire
                 </a>
               </div>
 
-              {/* KPIs de confiance et d'impact */}
-              <div className="pt-6 border-t border-slate-200/70 grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <div className="p-4 bg-white rounded-2xl border-2 border-pink-100 shadow-2xs hover:border-pink-300 transition-colors">
-                  <div className="text-3xl font-black text-[#BE185D]">+500</div>
-                  <div className="text-xs text-slate-600 font-bold mt-1">Femmes & Foyers Soutenus</div>
-                </div>
-                <div className="p-4 bg-white rounded-2xl border-2 border-emerald-100 shadow-2xs hover:border-emerald-300 transition-colors">
-                  <div className="text-3xl font-black text-[#16A34A]">84%</div>
-                  <div className="text-xs text-slate-600 font-bold mt-1">Fonds Dédiés au Terrain</div>
-                </div>
-                <div className="p-4 bg-white rounded-2xl border-2 border-blue-100 shadow-2xs hover:border-blue-300 transition-colors">
-                  <div className="text-3xl font-black text-[#1D4ED8]">100 Mères</div>
-                  <div className="text-xs text-slate-600 font-bold mt-1">Micro-Entrepreneures</div>
-                </div>
-                <div className="p-4 bg-white rounded-2xl border-2 border-amber-100 shadow-2xs hover:border-amber-300 transition-colors">
-                  <div className="text-3xl font-black text-[#EAB308]">Yaoundé</div>
-                  <div className="text-xs text-slate-600 font-bold mt-1">Ngousso & Périphérie</div>
-                </div>
-              </div>
+              <a href="#projets" className="inline-flex gap-2 items-center font-bold text-[#1D4ED8] hover:underline">Découvrir nos trois projets <ArrowRight size={17} /></a>
             </div>
 
             {/* Photo Héroïque Sublime / Tableau des Femmes du Bureau */}
@@ -577,8 +563,8 @@ export default function HomePage() {
                   <Shield className="w-4 h-4 text-emerald-400" /> Dr Alvin Dzoko — Médecin Conseil
                 </div>
                 <blockquote className="text-sm italic text-blue-50 leading-relaxed font-medium">
-                  « Le stress prolongé et l’irritabilité matinale ne sont pas un défaut d'humeur, mais
-                  les signaux cliniques de la somatisation. L'AFDEEF crée ce refuge d'écoute
+                  « Le stress prolongé et l’irritabilité matinale ne sont pas un défaut d’humeur, mais
+                  les signaux cliniques de la somatisation. L’AFDEEF crée ce refuge d’écoute
                   indispensable. »
                 </blockquote>
               </div>
@@ -586,9 +572,9 @@ export default function HomePage() {
               <div className="p-4 rounded-2xl bg-pink-500/20 border border-pink-400/40 flex items-center justify-between">
                 <div>
                   <div className="text-[11px] font-black text-pink-300 uppercase">
-                    Besoin d'une oreille attentive ?
+                    Besoin d’une oreille attentive ?
                   </div>
-                  <div className="text-xs font-bold text-white">Écoute Anonyme & Gratuite</div>
+                  <div className="text-xs font-bold text-white">Contacter l’équipe</div>
                 </div>
                 <a
                   href="https://wa.me/237678046426"
@@ -612,7 +598,7 @@ export default function HomePage() {
               Nos Piliers Fondateurs
             </span>
             <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-              3 Piliers d'Intervention pour l'Harmonie Familiale
+              3 Piliers d’Intervention pour l’Harmonie Familiale
             </h2>
             <p className="text-slate-600 text-base leading-relaxed">
               Une démarche holistique qui traite à la fois le bien-être psychologique de la femme,
@@ -634,15 +620,15 @@ export default function HomePage() {
                   Santé Mentale, Prévention du Burn-Out & Octobre Rose
                 </h3>
                 <p className="text-sm text-slate-600 leading-relaxed font-normal">
-                  Permanences d'écoute psychologique gratuites, ateliers de désamorçage de l'épuisement
+                  Permanences d’écoute psychologique gratuites, ateliers de désamorçage de l’épuisement
                   maternel, campagnes de sensibilisation médicale (dépistage du cancer du sein) et
                   groupes de parole confidentiels.
                 </p>
               </div>
               <ul className="mt-8 pt-6 border-t border-slate-100 space-y-2 text-xs text-slate-700 font-bold">
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#16A34A]" /> Cellule d'assistance WhatsApp
-                  24/7
+                  <CheckCircle2 className="w-4 h-4 text-[#16A34A]" /> Cellule d’assistance WhatsApp
+
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#16A34A]" /> Tables rondes thématiques
@@ -666,7 +652,7 @@ export default function HomePage() {
                 <p className="text-sm text-slate-600 leading-relaxed font-normal">
                   Dotation de kits professionnels pour activités génératrices de revenus (AGR),
                   formations pratiques en gestion budgétaire et mise en place de tontines de
-                  croissance pour l'émancipation financière des foyers.
+                  croissance pour l’émancipation financière des foyers.
                 </p>
               </div>
               <ul className="mt-8 pt-6 border-t border-slate-100 space-y-2 text-xs text-slate-700 font-bold">
@@ -696,7 +682,7 @@ export default function HomePage() {
                 <p className="text-sm text-slate-600 leading-relaxed font-normal">
                   Prise en charge des bourses et fournitures scolaires pour orphelins, dons de denrées
                   de première nécessité, arbres de Noël solidaires et médiation familiale pour
-                  restaurer l'affection au sein du foyer.
+                  restaurer l’affection au sein du foyer.
                 </p>
               </div>
               <ul className="mt-8 pt-6 border-t border-slate-100 space-y-2 text-xs text-slate-700 font-bold">
@@ -720,13 +706,13 @@ export default function HomePage() {
           <div className="text-center max-w-3xl mx-auto space-y-3 mb-12">
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-pink-100 text-[#BE185D] text-xs font-black uppercase tracking-wider border border-pink-200">
               <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-              Outil d'Écoute Clinique & Sororité • 100% Confidentiel
+              Quatre questions pour faire le point
             </span>
             <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-              Baromètre « Mère Debout » : Évaluez votre niveau d'épuisement
+              Baromètre « Mère Debout »
             </h2>
             <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-              En 4 questions rapides, découvrez si votre fatigue actuelle relève d'une surcharge passagère ou des signaux cliniques du burn-out maternel, et accédez à une écoute bienveillante.
+              Ce questionnaire de réflexion ne donne pas de diagnostic médical. Vos réponses restent sur votre appareil. Le lien WhatsApp ne transmet ni vos réponses ni votre score.
             </p>
           </div>
 
@@ -821,7 +807,7 @@ export default function HomePage() {
               /* Résultat personnalisé */
               <div className="space-y-8">
                 {(() => {
-                  const diag = getBarometerDiagnosis(barometerTotalScore);
+                  const diag = getBarometerResult(barometerTotalScore);
                   return (
                     <>
                       <div className="text-center space-y-3">
@@ -837,7 +823,7 @@ export default function HomePage() {
                       {/* Jauge d'évaluation visuelle */}
                       <div className="max-w-md mx-auto p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                         <div className="flex justify-between text-xs font-black">
-                          <span className="text-slate-600">Score d'Épuisement Émotionnel</span>
+                          <span className="text-slate-600">Score d’Épuisement Émotionnel</span>
                           <span className="text-[#BE185D]">{barometerTotalScore} / 12</span>
                         </div>
                         <div className="w-full h-3 bg-slate-200 rounded-full overflow-hidden flex">
@@ -857,7 +843,7 @@ export default function HomePage() {
                       <div className={`p-6 rounded-2xl border-2 ${diag.color} space-y-2`}>
                         <h4 className="font-black text-sm uppercase tracking-wider flex items-center gap-2">
                           <Heart className="w-4 h-4 fill-current" />
-                          Le Conseil de l'Équipe Médicale & Psychologique AFDEEF :
+                          Le Conseil de l’Équipe Médicale & Psychologique AFDEEF :
                         </h4>
                         <p className="text-sm leading-relaxed font-medium">{diag.advice}</p>
                       </div>
@@ -868,15 +854,15 @@ export default function HomePage() {
                           href={`https://wa.me/237678046426?text=${encodeURIComponent(diag.whatsappText)}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 font-black text-white bg-[#25D366] hover:bg-[#20BA5C] px-7 py-4 rounded-2xl shadow-lg transition-all hover:scale-102 cursor-pointer"
+                          className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 font-black text-white bg-emerald-700 hover:bg-emerald-800 px-7 py-4 rounded-2xl shadow-lg transition-all hover:scale-102 cursor-pointer"
                         >
                           <Phone className="w-5 h-5 fill-white" />
-                          Contacter la Cellule d'Écoute sur WhatsApp
+                          Contacter la Cellule d’Écoute sur WhatsApp
                         </a>
                         <button
                           type="button"
                           onClick={() => {
-                            setBarometerAnswers([0, 0, 0, 0]);
+                            setBarometerAnswers([]);
                             setBarometerCurrentQ(0);
                             setIsBarometerFinished(false);
                           }}
@@ -903,17 +889,16 @@ export default function HomePage() {
                 Fiches Projets Bailleurs & Partenariats RSE
               </span>
               <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-                Projets Ouverts au Financement Direct (2026-2027)
+                Nos projets 2026–2027
               </h2>
               <p className="text-slate-600 text-sm max-w-2xl mt-2 font-medium">
-                Chaque initiative dispose d'un budget vérifié, d'indicateurs de résultat précis et d'un
-                protocole de reporting remis à nos partenaires.
+                Découvrez les objectifs de chaque projet et demandez le budget détaillé à l’équipe.
               </p>
             </div>
 
             <div className="shrink-0">
               <a
-                href="#partenaires"
+                href="/projets-afdeef.pdf" download
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[#BE185D] hover:bg-[#9D174D] text-white font-extrabold transition-all text-sm shadow-md"
               >
                 <Download className="w-4 h-4" />
@@ -924,7 +909,7 @@ export default function HomePage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {projects.map((proj) => {
-              const progressPct = Math.min(100, Math.round((proj.raisedXAF / proj.targetXAF) * 100));
+
 
               return (
                 <div
@@ -944,31 +929,14 @@ export default function HomePage() {
                     <h3 className="text-xl font-black text-slate-900 leading-snug">{proj.title}</h3>
                     <p className="text-xs text-slate-600 leading-relaxed font-normal">{proj.description}</p>
 
-                    <div className="p-4 bg-slate-50 rounded-2xl space-y-2 mt-4 border border-slate-100">
-                      <div className="flex justify-between text-xs font-black">
-                        <span className="text-slate-600">Financement Atteint :</span>
-                        <span className="text-[#BE185D] font-mono text-sm">{progressPct}%</span>
-                      </div>
-                      <div className="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
-                        <div
-                          className="bg-gradient-to-r from-[#BE185D] via-[#EA580C] to-[#16A34A] h-3 rounded-full"
-                          style={{ width: `${progressPct}%` }}
-                        />
-                      </div>
-                      <div className="flex justify-between text-[11px] text-slate-600 pt-1 font-semibold">
-                        <span>Réuni : {formatAmount(proj.raisedXAF)}</span>
-                        <span>Objectif : {formatAmount(proj.targetXAF)}</span>
-                      </div>
-                    </div>
+                    <p className="rounded-xl p-4 bg-slate-50 text-sm">Objectif de financement <strong className="block text-lg text-[#BE185D]">{formatAmount(proj.targetXAF)}</strong></p>
 
                     <div className="text-xs text-slate-700 flex items-center gap-2 pt-1 font-bold">
                       <Users className="w-4 h-4 text-[#16A34A]" />
-                      <span>Bénéficiaires directs : {proj.beneficiaries}</span>
+                      <span>Public visé : {proj.beneficiaries}</span>
                     </div>
 
-                    <div className="text-[11px] text-[#BE185D] bg-pink-50 p-2.5 rounded-xl font-semibold border border-pink-100">
-                      💡 {proj.impactExample}
-                    </div>
+
                   </div>
 
                   <div className="mt-8 pt-5 border-t border-slate-100">
@@ -991,167 +959,20 @@ export default function HomePage() {
       </section>
 
       {/* 7. BAROMÈTRE DE TRANSPARENCE FINANCIÈRE (STANDARD INTERNATIONAL) */}
-      <section id="transparence" className="py-20 bg-gradient-to-b from-slate-50 to-pink-50/30 border-t border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
-            <span className="inline-block px-3.5 py-1 rounded-full bg-emerald-100 text-[#16A34A] text-xs font-black uppercase tracking-wider border border-emerald-200">
-              Traçabilité & Éthique
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-              Où va chaque Franc CFA que vous nous confiez ?
-            </h2>
-            <p className="text-slate-600 text-base leading-relaxed">
-              Une gouvernance rigoureuse alignée sur les exigences des auditeurs internationaux de
-              subventions (AFD, UE, banques et fondations d'entreprises).
-            </p>
+      <section id="transparence" className="bg-slate-50 py-16 border-y border-slate-200">
+        <div className="max-w-6xl mx-auto px-5 grid lg:grid-cols-2 gap-8">
+          <div>
+            <p className="text-[#BE185D] font-bold mb-3">Transparence</p>
+            <h2 className="text-3xl font-black text-slate-900">Préparer votre partenariat</h2>
+            <p className="mt-4 leading-relaxed text-slate-700">Le cahier présente nos trois projets et leurs besoins. Pour obtenir une pièce officielle, précisez votre demande à l’équipe. Elle vous indiquera les documents disponibles et les conditions de transmission.</p>
+            <a href="/projets-afdeef.pdf" download className="inline-flex items-center gap-2 mt-5 font-bold text-[#1D4ED8] underline underline-offset-4"><Download size={18}/> Cahier des projets (PDF)</a>
           </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            {/* Décomposition visuelle */}
-            <div className="lg:col-span-6 space-y-4">
-              <div className="p-6 rounded-3xl bg-white border-2 border-emerald-200 shadow-sm flex items-center justify-between">
-                <div>
-                  <div className="text-3xl font-black text-[#16A34A]">84%</div>
-                  <div className="text-sm font-bold text-slate-900 mt-1">Actions & Programmes de Terrain Directs</div>
-                  <div className="text-xs text-slate-500 mt-0.5">
-                    Kits de démarrage AGR pour mères, scolarisation d'orphelins, campagnes de dépistage.
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-6 rounded-3xl bg-white border-2 border-pink-200 shadow-sm flex items-center justify-between">
-                <div>
-                  <div className="text-3xl font-black text-[#BE185D]">10%</div>
-                  <div className="text-sm font-bold text-slate-900 mt-1">Permanence d'Écoute & Soutien Psychologique</div>
-                  <div className="text-xs text-slate-500 mt-0.5">
-                    Cellule WhatsApp 24/7, praticiennes d'écoute, séances de groupe gratuites.
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-6 rounded-3xl bg-white border-2 border-blue-200 shadow-sm flex items-center justify-between">
-                <div>
-                  <div className="text-3xl font-black text-[#1D4ED8]">6%</div>
-                  <div className="text-sm font-bold text-slate-900 mt-1">Frais de Fonctionnement & Audits Légaux</div>
-                  <div className="text-xs text-slate-500 mt-0.5">
-                    Gestion administrative stricte, reporting certifié et conformité préfectorale.
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Espace Data Room Bailleurs & Due Diligence Certifiée */}
-            <div id="dataroom" className="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-8 border-2 border-blue-200 shadow-xl space-y-6">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-[#1D4ED8] text-xs font-black uppercase tracking-wider mb-2">
-                    <BadgeCheck className="w-4 h-4 text-[#1D4ED8]" />
-                    Data Room Officielle • Due Diligence Bailleurs
-                  </div>
-                  <h3 className="text-xl sm:text-2xl font-black text-slate-900 leading-snug">
-                    Dossier Juridique & Conformité Institutionnelle
-                  </h3>
-                  <p className="text-xs text-slate-500 font-medium mt-1">
-                    Documents légaux certifiés conformes pour audit de subventions et mécénat RSE.
-                  </p>
-                </div>
-              </div>
-
-              {/* Notification de téléchargement interactif */}
-              {dataRoomDownloaded && (
-                <div className="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-300 flex items-center justify-between text-xs text-emerald-900 animate-fadeIn">
-                  <div className="flex items-center gap-2.5">
-                    <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-                    <div>
-                      <p className="font-black">Document sélectionné : {dataRoomDownloaded}</p>
-                      <p className="text-[11px] text-emerald-700">Récépissé Préfecture Mfoundi N° 00000852 • Copie certifiée conforme</p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setDataRoomDownloaded(null)}
-                    className="text-emerald-700 hover:text-emerald-950 font-bold px-2 py-1 cursor-pointer"
-                  >
-                    ✕
-                  </button>
-                </div>
-              )}
-
-              <div className="space-y-3">
-                {[
-                  {
-                    name: "Récépissé Préfectoral N° 00000852 (Scan Authentifié)",
-                    desc: "Arrêté de Déclaration • Préfecture du Mfoundi, Yaoundé",
-                    tag: "Légal",
-                    color: "bg-pink-100 text-[#BE185D]",
-                    size: "1.4 MB",
-                  },
-                  {
-                    name: "Statuts Juridiques & Règlement Intérieur AFDEEF",
-                    desc: "Déposés conformément à la Loi N° 90/53 • Objet, gouvernance & contrôle",
-                    tag: "Statuts",
-                    color: "bg-blue-100 text-[#1D4ED8]",
-                    size: "2.8 MB",
-                  },
-                  {
-                    name: "Fiche Signalétique & Organigramme Exécutif 2026",
-                    desc: "Présidence (Mme Fokam), Conseil Médical (Dr Dzoko), Trésorerie",
-                    tag: "Gouvernance",
-                    color: "bg-purple-100 text-purple-800",
-                    size: "1.1 MB",
-                  },
-                  {
-                    name: "Dossier de Partenariat & Mécénat RSE Entreprises",
-                    desc: "Grilles de co-financement, déductibilité fiscale & SROI mesurable",
-                    tag: "RSE / Bailleurs",
-                    color: "bg-emerald-100 text-[#16A34A]",
-                    size: "3.5 MB",
-                  },
-                ].map((doc, idx) => (
-                  <div
-                    key={idx}
-                    className="p-4 bg-slate-50 hover:bg-pink-50/40 rounded-2xl border border-slate-200 hover:border-pink-300 transition-all flex items-center justify-between group"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className={`w-11 h-11 rounded-xl ${doc.color} flex items-center justify-center font-black text-xs shrink-0 shadow-2xs`}>
-                        PDF
-                      </div>
-                      <div className="truncate">
-                        <div className="flex items-center gap-2">
-                          <p className="text-sm font-bold text-slate-900 truncate">{doc.name}</p>
-                          <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600 hidden sm:inline">
-                            {doc.tag}
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-slate-500 font-medium truncate">{doc.desc}</p>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setDataRoomDownloaded(doc.name)}
-                      className="p-2.5 rounded-xl bg-white text-slate-600 hover:text-[#BE185D] hover:bg-pink-50 border border-slate-200 hover:border-pink-300 transition-all shrink-0 ml-3 shadow-2xs cursor-pointer flex items-center gap-1.5 text-xs font-bold"
-                      title="Consulter et Télécharger"
-                    >
-                      <Download className="w-4 h-4 text-[#BE185D]" />
-                      <span className="hidden sm:inline">{doc.size}</span>
-                    </button>
-                  </div>
-                ))}
-              </div>
-
-              {/* Bouton Téléchargement Pack Global */}
-              <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={() => setDataRoomDownloaded("Pack Complet Due Diligence Bailleurs (Tous les statuts & bilans)")}
-                  className="w-full inline-flex items-center justify-center gap-2.5 font-black text-white bg-gradient-to-r from-[#1D4ED8] to-[#1E3A8A] hover:opacity-95 px-6 py-4 rounded-2xl shadow-md transition-all hover:scale-101 cursor-pointer text-sm"
-                >
-                  <Download className="w-5 h-5" />
-                  Télécharger le Pack Complet Due Diligence Bailleurs (ZIP)
-                </button>
-              </div>
-            </div>
-
+          <div className="rounded-2xl border border-slate-200 bg-white px-5 divide-y divide-slate-200">
+            {["Statuts et récépissé", "Budget et suivi d’un projet", "Rapport d’activités", "Modalités de partenariat"].map(item => (
+              <a key={item} href={contactLink("Bonjour AFDEEF, je souhaite obtenir des informations sur le sujet suivant : " + item + ". Pouvez-vous me préciser les documents disponibles ?")} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between gap-3 py-5 font-bold text-sm hover:text-[#BE185D]">
+                <span>{item}</span><span className="text-[#BE185D] inline-flex items-center gap-1">Demander sur WhatsApp <ArrowRight size={16}/></span>
+              </a>
+            ))}
           </div>
         </div>
       </section>
@@ -1249,11 +1070,10 @@ export default function HomePage() {
               <Heart className="w-4 h-4 fill-[#BE185D]" /> Soutien Concret aux Familles
             </span>
             <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-              Faites un Don pour l’Épanouissement d'un Foyer
+              Proposer un don
             </h2>
             <p className="text-slate-600 text-sm max-w-xl mx-auto font-medium">
-              Chaque don est transformé en soutien direct sur le terrain à Yaoundé. Règlement sécurisé
-              par Mobile Money (MTN MoMo, Orange Money) ou Carte Bancaire internationale.
+              Sélectionnez un projet, puis échangez avec l’équipe pour connaître les modes de contribution disponibles. Les conversions en euros et dollars sont indicatives.
             </p>
           </div>
 
@@ -1335,15 +1155,10 @@ export default function HomePage() {
 
               <div className="pt-2">
                 <input
-                  type="number"
-                  placeholder="Ou entrez un montant personnalisé en FCFA..."
+                  type="text" inputMode="numeric" aria-label="Montant personnalisé en FCFA" aria-invalid={!validAmount}
+                  placeholder="Autre montant en FCFA"
                   value={customAmountXAF}
-                  onChange={(e) => {
-                    setCustomAmountXAF(e.target.value);
-                    if (e.target.value) {
-                      setSelectedAmountXAF(parseInt(e.target.value, 10) || 0);
-                    }
-                  }}
+                  onChange={(e) => setCustomAmountXAF(e.target.value)}
                   className="w-full text-center text-sm font-bold py-3.5 px-4 rounded-2xl border-2 border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#BE185D] focus:border-transparent bg-slate-50"
                 />
               </div>
@@ -1352,7 +1167,7 @@ export default function HomePage() {
             {/* 4. Modes de Paiement */}
             <div className="space-y-3 pt-2 border-t border-slate-100">
               <label className="text-xs font-black text-slate-800 uppercase tracking-wider block">
-                3. Choisissez votre Mode de Règlement Sécurisé :
+                3. Quel mode de paiement souhaitez-vous demander ?
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <button
@@ -1408,42 +1223,34 @@ export default function HomePage() {
                 >
                   <Building2 className="w-6 h-6 text-emerald-600" />
                   <span className="text-xs font-black text-slate-900">Virement Direct</span>
-                  <span className="text-[10px] text-slate-500 font-semibold">RIB de l'Association</span>
+                  <span className="text-[10px] text-slate-500 font-semibold">RIB de l’Association</span>
                 </button>
               </div>
             </div>
 
-            {/* Validation & Attestation */}
-            <div className="pt-4 border-t border-slate-100 space-y-4">
-              <div className="bg-pink-50/80 p-4 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs border border-pink-200">
-                <div className="text-slate-700">
-                  Votre don de{" "}
-                  <span className="font-black text-[#BE185D] text-sm">
-                    {formatAmount(selectedAmountXAF || 25000)}
-                  </span>{" "}
-                  finance directement :{" "}
-                  <span className="font-bold text-slate-900">« {currentProject.title} »</span>.
-                </div>
-                <div className="shrink-0 flex items-center gap-1.5 text-[#16A34A] font-bold">
-                  <Shield className="w-4 h-4 text-[#16A34A]" /> Reçu fiscal certifié
-                </div>
-              </div>
-
-              <a
-                href={`https://wa.me/237678046426?text=Bonjour%20AFDEEF,%20je%20souhaite%20valider%20mon%20don%20de%20${encodeURIComponent(
-                  formatAmount(selectedAmountXAF || 25000)
-                )}%20pour%20le%20projet%20${encodeURIComponent(currentProject.title)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 font-black text-base text-white bg-gradient-to-r from-[#BE185D] to-[#9D174D] hover:from-[#9D174D] hover:to-[#831843] py-4 px-6 rounded-2xl shadow-xl transition-all cursor-pointer hover:scale-101"
-              >
-                <Heart className="w-5 h-5 fill-white" />
-                Valider mon Don de {formatAmount(selectedAmountXAF || 25000)}
-              </a>
-
-              <p className="text-[11px] text-center text-slate-400 font-medium">
-                Paiements certifiés SSL • Passerelle Mobile Money agréée BEAC / COBAC
+            <div className="rounded-2xl bg-slate-50 p-5 text-center space-y-3">
+              <p aria-live="polite" className="text-sm text-slate-700">
+                {validAmount ? (
+                  <>
+                    <strong>{new Intl.NumberFormat("fr-FR").format(amount)} FCFA</strong>
+                    {donationFrequency === "monthly" ? " par mois" : " en une fois"} pour « {currentProject.title} ».
+                    {currency !== "XAF" && <> Estimation : {formatAmount(amount)}.</>}
+                  </>
+                ) : "Saisissez un montant positif en FCFA, sans décimales."}
               </p>
+              <a
+                href={validAmount ? contactLink([
+                  "Bonjour AFDEEF, je souhaite soutenir le projet « " + currentProject.title + " ».",
+                  "Montant envisagé : " + amount + " FCFA" + (donationFrequency === "monthly" ? " par mois." : " en une fois."),
+                  "Est-il possible de contribuer par " + method + " ? Merci de me préciser les modalités.",
+                ].join("\n")) : undefined}
+                aria-disabled={!validAmount}
+                target="_blank" rel="noopener noreferrer"
+                className="flex justify-center items-center gap-2 rounded-xl bg-[#BE185D] hover:bg-[#9D174D] text-white px-4 py-4 font-bold aria-disabled:opacity-50"
+              >
+                <Heart className="size-5 shrink-0" /> Discuter de mon don sur WhatsApp
+              </a>
+              <p className="text-xs text-slate-600">Vous pourrez relire le message avant de l’envoyer. Aucun paiement ni prélèvement automatique sur ce site.</p>
             </div>
           </div>
         </div>
@@ -1453,13 +1260,13 @@ export default function HomePage() {
       <section id="partenaires" className="py-20 bg-slate-900 text-white relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            
+
             <div className="lg:col-span-7 space-y-6">
               <span className="inline-block px-3.5 py-1 rounded-full bg-pink-500/20 text-pink-300 text-xs font-black uppercase tracking-wider border border-pink-500/30">
                 Packs Mécénat & Investissement RSE
               </span>
               <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
-                Devenez Entreprise ou Institution Partenaire de l'AFDEEF
+                Devenez Entreprise ou Institution Partenaire de l’AFDEEF
               </h2>
               <p className="text-slate-300 text-base leading-relaxed">
                 Associez votre responsabilité sociétale d’entreprise (RSE) à un programme
@@ -1472,7 +1279,7 @@ export default function HomePage() {
                   <div className="text-xs font-black text-amber-400 uppercase tracking-wide">Pack Bronze</div>
                   <div className="text-base font-black text-white">500 000 FCFA</div>
                   <p className="text-[11px] text-slate-400 leading-snug">
-                    Mention logo sur supports, rapport d'impact semestriel.
+                    Mention logo sur supports, rapport d’impact semestriel.
                   </p>
                 </div>
                 <div className="p-4 rounded-2xl bg-slate-800/80 border border-pink-500/40 space-y-1 ring-1 ring-pink-500/30">
@@ -1486,7 +1293,7 @@ export default function HomePage() {
                   <div className="text-xs font-black text-emerald-400 uppercase tracking-wide">Grand Mécène Or</div>
                   <div className="text-base font-black text-white">5 000 000+ FCFA</div>
                   <p className="text-[11px] text-slate-400 leading-snug">
-                    Parrainage de projet complet, tribune officielle, audit certifié.
+                    Échange sur les objectifs du projet et les modalités de suivi.
                   </p>
                 </div>
               </div>
@@ -1496,7 +1303,7 @@ export default function HomePage() {
             <div id="contact" className="lg:col-span-5 bg-white text-slate-800 rounded-3xl p-8 shadow-2xl">
               <h3 className="text-lg font-black text-slate-900 mb-1">Prendre Contact avec la Direction</h3>
               <p className="text-xs text-slate-500 mb-6 font-medium">
-                Pour toute convention de subvention, mécénat ou demande d'audit.
+                Pour toute convention de subvention, mécénat ou demande d’audit.
               </p>
 
               <form
@@ -1512,8 +1319,8 @@ export default function HomePage() {
                 className="space-y-4 text-xs font-bold"
               >
                 <div>
-                  <label className="block text-slate-700 mb-1">Votre Organisation / Entreprise :</label>
-                  <input name="Organisation"
+                  <label htmlFor="contact-Organisation" className="block text-slate-700 mb-1">Votre Organisation / Entreprise :</label>
+                  <input id="contact-Organisation" name="Organisation"
                     type="text"
                     required
                     placeholder="Ex: Fondation d'entreprise, Ambassade, ONG..."
@@ -1522,8 +1329,8 @@ export default function HomePage() {
                 </div>
 
                 <div>
-                  <label className="block text-slate-700 mb-1">Nom & Titre du Responsable :</label>
-                  <input name="Responsable"
+                  <label htmlFor="contact-Responsable" className="block text-slate-700 mb-1">Nom & Titre du Responsable :</label>
+                  <input id="contact-Responsable" name="Responsable"
                     type="text"
                     required
                     placeholder="Ex: Responsable RSE / Chargé(e) de Programmes"
@@ -1532,8 +1339,8 @@ export default function HomePage() {
                 </div>
 
                 <div>
-                  <label className="block text-slate-700 mb-1">Email Professionnel :</label>
-                  <input name="E-mail"
+                  <label htmlFor="contact-E-mail" className="block text-slate-700 mb-1">Email Professionnel :</label>
+                  <input id="contact-E-mail" name="E-mail"
                     type="email"
                     required
                     placeholder="direction@institution.org"
@@ -1542,8 +1349,8 @@ export default function HomePage() {
                 </div>
 
                 <div>
-                  <label className="block text-slate-700 mb-1">Téléphone / WhatsApp :</label>
-                  <input name="Téléphone"
+                  <label htmlFor="contact-Téléphone" className="block text-slate-700 mb-1">Téléphone / WhatsApp :</label>
+                  <input id="contact-Téléphone" name="Téléphone"
                     type="tel"
                     placeholder="+237 6... / Format International"
                     className="w-full p-3.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#BE185D]"
@@ -1551,13 +1358,13 @@ export default function HomePage() {
                 </div>
 
                 <div>
-                  <label className="block text-slate-700 mb-1">Niveau d'engagement souhaité :</label>
-                  <select name="Objet" className="w-full p-3.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#BE185D]">
+                  <label htmlFor="contact-Objet" className="block text-slate-700 mb-1">Niveau d’engagement souhaité :</label>
+                  <select id="contact-Objet" name="Objet" className="w-full p-3.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#BE185D]">
                     <option>Subvention de projet ciblé</option>
                     <option>Pack Mécène Or (5M+ FCFA)</option>
                     <option>Pack Mécène Argent (2M FCFA)</option>
                     <option>Pack Mécène Bronze (500k FCFA)</option>
-                    <option>Demande d'audit / Due diligence</option>
+                    <option>Demande d’audit / Due diligence</option>
                   </select>
                 </div>
 
@@ -1583,10 +1390,10 @@ export default function HomePage() {
               Questions Fréquentes
             </span>
             <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-              Tout ce que vous devez savoir sur l'AFDEEF
+              Tout ce que vous devez savoir sur l’AFDEEF
             </h2>
             <p className="text-slate-600 text-sm max-w-xl mx-auto font-medium">
-              Transparence financière, déductions fiscales, adhésion et accompagnement d'urgence.
+              Dons, justificatifs, bénévolat et demandes d’écoute.
             </p>
           </div>
 
@@ -1599,7 +1406,7 @@ export default function HomePage() {
                   className="bg-white rounded-2xl border-2 border-slate-200 overflow-hidden transition-all shadow-2xs"
                 >
                   <button
-                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    aria-expanded={isOpen} onClick={() => setOpenFaq(isOpen ? null : idx)}
                     className="w-full p-5 text-left font-bold text-slate-900 flex items-center justify-between gap-4 cursor-pointer hover:text-[#BE185D] transition-colors"
                   >
                     <span className="text-sm sm:text-base leading-snug">{faq.q}</span>
@@ -1628,17 +1435,16 @@ export default function HomePage() {
             {/* Col 1 */}
             <div className="space-y-4 md:col-span-1">
               <div className="bg-white p-3 rounded-2xl inline-block shadow-md border border-pink-100">
-                <img
-                  src="/images/logo_afdeef_complet.png"
+                <Image unoptimized width={600} height={240} src="/images/logo_afdeef_complet.png"
                   alt="AFDEEF Logo Officiel"
                   className="h-12 w-auto object-contain"
                 />
               </div>
               <p className="text-slate-300 text-xs leading-relaxed font-medium">
-                Association des Femmes Dynamiques Engagées pour l'Épanouissement de la Famille.
+                Association des Femmes Dynamiques Engagées pour l’Épanouissement de la Famille.
               </p>
               <p className="text-pink-400 italic font-semibold text-xs">
-                « L'union fait la force pour nos familles ♡ »
+                « L’union fait la force pour nos familles ♡ »
               </p>
             </div>
 
@@ -1721,17 +1527,17 @@ export default function HomePage() {
           href="https://wa.me/237678046426?text=Bonjour%20l'équipe%20AFDEEF,%20j'ai%20besoin%20d'une%20écoute%20ou%20d'un%20renseignement"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-2.5 bg-[#25D366] hover:bg-[#20BA5C] text-white px-4 py-3 rounded-full shadow-2xl transition-all hover:scale-105 border-2 border-white cursor-pointer"
+          className="flex items-center gap-2.5 bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-3 rounded-full shadow-2xl transition-all hover:scale-105 border-2 border-white cursor-pointer"
           title="Ligne d'écoute WhatsApp directe"
         >
           <Phone className="w-4 h-4 fill-white" />
-          <span className="text-xs font-black hidden sm:inline">Écoute WhatsApp 24/7</span>
+          <span className="text-xs font-black hidden sm:inline">Écoute WhatsApp</span>
         </a>
       </div>
 
       {/* MODAL VIDÉO DOCUMENTAIRE PLEIN ÉCRAN */}
       {isVideoModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
+        <div role="dialog" aria-modal="true" aria-label="Documentaire AFDEEF" className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4">
           <div className="relative w-full max-w-4xl bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border-2 border-pink-400/40">
             <div className="flex items-center justify-between p-4 bg-slate-950 border-b border-slate-800">
               <h3 className="text-sm font-black text-white flex items-center gap-2">
@@ -1739,7 +1545,7 @@ export default function HomePage() {
                 Documentaire Officiel AFDEEF — « Le Silence des Mères » (Novembre 2026)
               </h3>
               <button
-                onClick={() => setIsVideoModalOpen(false)}
+                aria-label="Fermer le documentaire" autoFocus onClick={() => setIsVideoModalOpen(false)}
                 className="text-slate-400 hover:text-white text-xl font-black px-2 py-1 cursor-pointer"
               >
                 ✕
@@ -1747,7 +1553,7 @@ export default function HomePage() {
             </div>
             <div className="relative aspect-16/9 bg-black flex items-center justify-center">
               <video
-                controls
+                controls playsInline
                 autoPlay
                 className="w-full h-full object-contain"
                 src="/videos/AFDEEF_DOCUMENTAIRE_OFFICIEL_PAYSAGE_16X9.mp4"

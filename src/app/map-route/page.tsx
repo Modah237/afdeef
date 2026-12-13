@@ -8,18 +8,13 @@ import {
   RotateCcw,
   Video,
   Download,
-  MapPin,
   Car,
   Plane,
   Truck,
   Sparkles,
-  Layers,
-  Gauge,
   Navigation,
   Compass,
   CheckCircle2,
-  Share2,
-  ChevronRight,
   ArrowLeft,
   Settings2,
 } from "lucide-react";
@@ -752,7 +747,7 @@ export default function MapRouteStudio() {
                       <button
                         key={v.id}
                         type="button"
-                        onClick={() => setVehicle(v.id as any)}
+                        onClick={() => setVehicle(v.id as typeof vehicle)}
                         className={`p-2.5 rounded-xl border text-xs font-bold flex flex-col items-center gap-1.5 transition-all cursor-pointer ${
                           active
                             ? "bg-blue-600 text-white border-blue-400 shadow-md"
@@ -782,7 +777,7 @@ export default function MapRouteStudio() {
                       <button
                         key={s.id}
                         type="button"
-                        onClick={() => setMapStyle(s.id as any)}
+                        onClick={() => setMapStyle(s.id as typeof mapStyle)}
                         className={`p-2.5 rounded-xl border text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
                           active
                             ? "bg-slate-800 text-white border-pink-500 shadow-sm"
@@ -800,7 +795,7 @@ export default function MapRouteStudio() {
               {/* Durée Animation */}
               <div className="space-y-2 pt-1">
                 <div className="flex justify-between text-xs font-bold">
-                  <span className="text-slate-400">Durée de l'animation</span>
+                  <span className="text-slate-400">Durée de l’animation</span>
                   <span className="text-pink-400 font-mono">{durationSec} secondes</span>
                 </div>
                 <input
